@@ -306,6 +306,7 @@ function setTeacherSaraAnalyticsChoice(choice){
   }
   const banner = document.querySelector('.cookie-consent-banner');
   if (banner) banner.remove();
+  document.body.classList.remove('cookie-consent-open');
 }
 
 function showTeacherSaraConsent(force){
@@ -327,6 +328,7 @@ function showTeacherSaraConsent(force){
       '<button type="button" class="cookie-reject">Rechazar</button>' +
     '</div>';
   document.body.appendChild(banner);
+  document.body.classList.add('cookie-consent-open');
   banner.querySelector('.cookie-accept').addEventListener('click', () => setTeacherSaraAnalyticsChoice('granted'));
   banner.querySelector('.cookie-reject').addEventListener('click', () => setTeacherSaraAnalyticsChoice('denied'));
 }
