@@ -48,3 +48,6 @@
   .cookie-consent-actions{margin-top:12px}
   .cookie-consent-actions button{flex:1;padding:11px 9px}
 }
+
+/* Keep the floating WhatsApp shortcut clear of the cookie-consent dialog. */
+body.cookie-consent-open .wa-float{visibility:hidden;pointer-events:none}
