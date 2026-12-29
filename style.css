@@ -125,3 +125,22 @@ body.cookie-consent-open .wa-float{visibility:hidden;pointer-events:none}
   .ts-final-cta .actions{display:grid;grid-template-columns:1fr}
   .ts-final-cta .actions .btn{width:100%}
 }
+
+
+/* PR #13: contrast, touch targets and narrow-screen layout safeguards. */
+.ts-final-cta .eyebrow{color:#fff1b8}
+.ts-packages__cta,.ts-cta-btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;max-width:100%;white-space:normal}
+.ts-packages__card,.ts-packages__pod,.ts-packages__pod-copy,.ts-packages__pod-price,.ts-policy__inner,.ts-policy__copy,.ts-focus__card,.ts-stages-grid .card{min-width:0}
+.ts-packages__card .btn,.ts-packages__pod-price .btn{width:100%;min-height:44px;overflow-wrap:anywhere}
+.ts-packages__tag{max-width:100%;white-space:normal}
+@media(max-width:375px){
+ .ts-home-hero__actions,.ts-stages-grid,.ts-focus__grid,.ts-packages__grid,.ts-policy__inner,.ts-final-cta .actions{grid-template-columns:minmax(0,1fr)}
+ .ts-home-hero__actions{display:grid}
+ .ts-packages__pod{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+ .ts-packages__card,.ts-packages__pod,.ts-packages__pod-price,.ts-policy__copy,.ts-focus__card{padding:18px}
+ .ts-home-hero__actions .btn,.ts-packages__cta,.ts-cta-btn,.ts-packages__pod-price .btn,.ts-final-cta .actions .btn{width:100%;min-width:0}
+ .ts-packages__card h3,.ts-packages__pod h3,.ts-policy h2,.ts-packages__price{overflow-wrap:anywhere}
+ .ts-packages__tag{letter-spacing:.04em}
+ .cookie-consent-banner{left:8px;right:8px;width:auto;max-width:none}
+ .wa-float{right:12px;bottom:12px}
+}
