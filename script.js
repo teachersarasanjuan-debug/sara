@@ -382,6 +382,39 @@ function prepareContactLinks(){
   });
 }
 
+
+function setupPackageWhatsAppLinks(){
+  const phone = '34624344964';
+  const packageNames = {
+    'grupo-presencial': 'Grupo presencial de inglés para niños y adolescentes (San Juan de Alicante, máximo 4 alumnos)',
+    'cambridge-sprint': 'Sprint Examen Cambridge B2 First / C1 Advanced (8 sesiones individuales online)',
+    'cambridge-pod': 'Grupo Reducido Cambridge Pod (3–4 alumnos, 10–18 años, bloque de 10 semanas)',
+    'business-reset': 'Executive / Business English Reset (6 semanas, 12 sesiones)',
+    'interview-intensive': 'Preparación Intensiva de Entrevista / Mudanza / Inglés Real (3 sesiones)',
+    'consulta-15-min': 'Consulta inicial gratuita de 15 minutos'
+  };
+
+  document.querySelectorAll('a[data-wa-package]').forEach(link => {
+    const key = link.dataset.waPackage;
+    const packageName = packageNames[key];
+    if (!packageName) return;
+
+    const message = [
+      'Hola, Sara. Me interesa: ' + packageName + '.',
+      'Nivel actual (o examen/objetivo de nivel): [indicar].',
+      'Objetivo concreto: [indicar qué necesito mejorar o preparar].',
+      'Franja horaria preferida (hora peninsular de España, CET/CEST): [indicar días y horas].',
+      'Modalidad o localidad, si procede: [indicar].',
+      '¿Me puedes confirmar disponibilidad, formato y precio final? Gracias.'
+    ].join('\n');
+
+    link.href = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(message);
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+  });
+}
+
+setupPackageWhatsAppLinks();
 prepareContactLinks();
 setupTeacherSaraCookiePreferences();
 replaceTextTypos();
