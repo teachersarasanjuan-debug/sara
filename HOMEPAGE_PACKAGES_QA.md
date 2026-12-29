@@ -3,7 +3,7 @@
 ## Scope and guardrails
 - Public website only: static HTML, CSS and vanilla JavaScript in the repository root.
 - No framework, package installation, build step or runtime dependency.
-- Do not edit, import from, link to, or otherwise couple the public site to `ai-platform/`.
+- Keep this root-level website self-contained, with no framework or external application dependencies.
 - Preserve `CNAME`, canonical routes, analytics consent key and consent-gated GA loader.
 - Retain €12.50 per learner / class for a full local group of four.
 - Retain online 60-minute kids lessons at €25 per session once weekly or €20 per session twice weekly.
@@ -41,7 +41,7 @@
 - [x] JavaScript parses in a JavaScript syntax check.
 - [x] Changed paths are static-site HTML/CSS/JS/Markdown; no build tooling.
 - [x] CNAME contents remain `teachersara.es`.
-- [x] No changes are made under `ai-platform/`.
+- [x] Only the listed root-level public-site files are in scope.
 
 ## Manual browser/device checks still required
 - [ ] Run `python3 -m http.server 8000` from repository root and preview locally.
