@@ -350,38 +350,56 @@ function setupTeacherSaraCookiePreferences(){
 }
 
 function prepareContactLinks(){
-  const defaultMessage = 'Hola, Sara. He visto la web de Teacher Sara y me gustaría información sobre las clases de inglés. Edad y curso: ____. Me interesa: grupo, clase individual u online. Horario preferido: ____.';
-  document.querySelectorAll('a[href*="wa.me/34624344964"]').forEach(a=>{
-    try {
-      const url = new URL(a.href, window.location.href);
-      if (!url.searchParams.has('text')) {
-        url.searchParams.set('text', defaultMessage);
-        a.href = url.toString();
-      }
-    } catch (_) {}
-    a.addEventListener('click', ()=>{
-      // These events are recorded automatically once a Google Analytics tag is installed.
-      if (typeof window.gtag === 'function') {
-        window.gtag('event', 'whatsapp_click', {
-          page_title: document.title,
-          page_path: window.location.pathname,
-          link_text: (a.textContent || 'WhatsApp').trim()
-        });
-      }
-    });
-  });
-  document.querySelectorAll('a[href*="docs.google.com/forms"]').forEach(a=>{
-    a.addEventListener('click', ()=>{
-      if (typeof window.gtag === 'function') {
-        window.gtag('event', 'registration_form_click', {
-          page_title: document.title,
-          page_path: window.location.pathname
-        });
-      }
-    });
-  });
+ document.querySelectorAll('a[href*="wa.me/34624344964"]').forEach(a=>a.addEventListener('click',()=>{
+  if(getTeacherSaraAnalyticsChoice()!=='granted'||typeof window.gtag!=='function')return;
+  const common={page_title:document.title,page_path:window.location.pathname,link_text:(a.textContent||'WhatsApp').trim()};
+  window.gtag('event','whatsapp_click',common);
+  if(a.dataset.waPackage)window.gtag('event','whatsapp_package_click',{...common,package_key:a.dataset.waPackage});
+ }));
+ document.querySelectorAll('a[href*="docs.google.com/forms"]').forEach(a=>a.addEventListener('click',()=>{
+  if(getTeacherSaraAnalyticsChoice()==='granted'&&typeof window.gtag==='function')window.gtag('event','registration_form_click',{page_title:document.title,page_path:window.location.pathname});
+ }));
 }
-
+function setupPackageWhatsAppLinks(){
+ const phone='34624344964';
+ const names={
+  'grupo-presencial':{es:'Grupo presencial de inglés (máximo 4 estudiantes)',en:'Small in-person English group (maximum 4 learners)'},
+  'cambridge-sprint':{es:'Cambridge Sprint B2 First / C1 Advanced (8 sesiones individuales online)',en:'Cambridge Sprint B2 First / C1 Advanced (8 individual online sessions)'},
+  'cambridge-pod':{es:'Cambridge Pod (cohorte de 10 semanas, 3–4 estudiantes)',en:'Cambridge Pod (10-week cohort, 3–4 learners)'},
+  'business-reset':{es:'Executive / Business English Reset (6 semanas, 12 sesiones)',en:'Executive / Business English Reset (6 weeks, 12 sessions)'},
+  'interview-intensive':{es:'Preparación intensiva de entrevista, traslado o inglés real (3 sesiones)',en:'Interview, relocation or practical English intensive (3 sessions)'},
+  'consulta-15-min':{es:'Consulta inicial de 15 minutos',en:'15-minute initial consultation'},
+  'online-individual':{es:'Clases individuales de inglés online',en:'Individual online English lessons'},
+  'business-enquiry':{es:'Formación directa de Business English para profesional o empresa',en:'Direct Business English training for a professional or company'},
+  'general-enquiry':{es:'Información sobre clases de inglés',en:'English lesson enquiry'}
+ };
+ document.querySelectorAll('a[data-wa-package]').forEach(a=>{
+  const key=a.dataset.waPackage,lang=(a.dataset.waLang||document.documentElement.lang||'es').toLowerCase().startsWith('en')?'en':'es';
+  if(!names[key])return;
+  const biz=key==='business-reset'||key==='business-enquiry';
+  const lines=lang==='en'?[
+   'Hello Sara. I am interested in: '+names[key].en+'.',
+   biz?'Professional role, company and sector (or learner age and school year): [please add].':'Learner age and school year: [please add].',
+   'Current English level and target exam (if relevant): [please add].',
+   'Main goal and situation to practise: [please add].',
+   'Preferred days/times in Europe/Madrid time (CET/CEST): [please add]. Please state the time as you see it; no automatic time conversion is made.',
+   'Preferred format and location (online / in person; town or area): [please add].',
+   biz?'Is this for one professional or a team? If a team, approximate participant count: [please add].':'',
+   'Please confirm availability, agreed scope and the final total price, including applicable taxes. Thank you.'
+  ]:[
+   'Hola, Sara. Me interesa: '+names[key].es+'.',
+   biz?'Puesto profesional, empresa y sector (o edad y curso si es alumnado): [indicar].':'Edad y curso escolar del alumno: [indicar].',
+   'Nivel actual de inglés y examen objetivo (si procede): [indicar].',
+   'Objetivo principal y situación que quieres practicar: [indicar].',
+   'Días y horas preferidos en Europe/Madrid (CET/CEST): [indicar]. Escribe la hora tal como la ves; no se convierten automáticamente zonas horarias.',
+   'Formato y localidad preferidos (online / presencial; municipio o zona): [indicar].',
+   biz?'¿Es para una persona o un equipo? Si es un equipo, número aproximado de participantes: [indicar].':'',
+   '¿Puedes confirmar disponibilidad, alcance acordado e importe total final, incluidos los impuestos que correspondan? Gracias.'
+  ].filter(Boolean);
+  a.href='https://wa.me/'+phone+'?text='+encodeURIComponent(lines.join('\n'));a.target='_blank';a.rel='noopener noreferrer';
+ });
+}
+setupPackageWhatsAppLinks();
 prepareContactLinks();
 setupTeacherSaraCookiePreferences();
 replaceTextTypos();
