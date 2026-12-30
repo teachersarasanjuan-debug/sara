@@ -291,8 +291,27 @@ def main() -> int:
         robots = robots_path.read_text(encoding="utf-8")
         if "Sitemap: https://teachersara.es/sitemap.xml" not in robots:
             fail("robots.txt: missing canonical sitemap declaration.")
-        if re.search(r"(?im)^\s*Disallow:\s*/\s*$", robots):
-            fail("robots.txt: the entire site is disallowed from crawling.")
+        # Only the wildcard group controls the default crawl policy. Other named
+        # agents may intentionally be disallowed without blocking search engines.
+        wildcard_rules: list[tuple[str, str]] = []
+        active_agents: list[str] = []
+        for raw_line in robots.splitlines():
+            line = raw_line.split("#", 1)[0].strip()
+            if not line:
+                continue
+            if line.lower().startswith("user-agent:"):
+                agent = line.split(":", 1)[1].strip().lower()
+                if wildcard_rules and agent not in active_agents:
+                    break
+                active_agents.append(agent)
+            elif ":" in line:
+                directive, value = line.split(":", 1)
+                if active_agents and directive.strip().lower() in ("allow", "disallow"):
+                    wildcard_rules.append((directive.strip().lower(), value.strip()))
+        if "*" in active_agents and any(
+            directive == "disallow" and value == "/" for directive, value in wildcard_rules
+        ):
+            fail("robots.txt: the wildcard crawler group disallows the entire site.")
 
     if css_path.is_file():
         css = css_path.read_text(encoding="utf-8").replace(" ", "")
