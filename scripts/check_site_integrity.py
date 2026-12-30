@@ -284,7 +284,13 @@ def main() -> int:
             fail(f"{rel}: legacy redirect must remain noindex.")
         if len(page.canonicals) != 1 or page.canonicals[0] != destination:
             fail(f"{rel}: canonical must point to {destination}.")
-        if not any(destination in item for item in page.refresh):
+        resolved_refresh_targets: list[str] = []
+        for refresh in page.refresh:
+            match = re.search(r"(?:^|;)\\s*url\\s*=\\s*(.+)$", refresh, re.IGNORECASE)
+            if match:
+                target = match.group(1).strip().strip("\\\"'")
+                resolved_refresh_targets.append(urljoin(BASE_URL + "/" + rel, target))
+        if destination not in resolved_refresh_targets:
             fail(f"{rel}: missing immediate meta-refresh to {destination}.")
 
     if robots_path.is_file():
