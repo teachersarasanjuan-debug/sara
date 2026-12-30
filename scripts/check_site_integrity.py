@@ -286,9 +286,9 @@ def main() -> int:
             fail(f"{rel}: canonical must point to {destination}.")
         resolved_refresh_targets: list[str] = []
         for refresh in page.refresh:
-            match = re.search(r"(?:^|;)\\s*url\\s*=\\s*(.+)$", refresh, re.IGNORECASE)
+            match = re.search(r"(?:^|;)\s*url\s*=\s*(.+)$", refresh, re.IGNORECASE)
             if match:
-                target = match.group(1).strip().strip("\\\"'")
+                target = match.group(1).strip().strip("'").strip('"')
                 resolved_refresh_targets.append(urljoin(BASE_URL + "/" + rel, target))
         if destination not in resolved_refresh_targets:
             fail(f"{rel}: missing immediate meta-refresh to {destination}.")
