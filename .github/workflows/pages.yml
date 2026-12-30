@@ -3,32 +3,67 @@ name: Deploy Teacher Sara to GitHub Pages
 on:
   push:
     branches: ["main"]
+  pull_request:
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: "pages"
+  group: "pages-${{ github.ref }}"
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  quality:
+    name: Site integrity and public artifact checks
     runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Check SEO, metadata, structured data and internal links
+        run: python scripts/check_site_integrity.py
+      - name: Build allowlisted Pages artifact
+        run: python scripts/prepare_pages.py
+      - name: Confirm only the intended public site is staged
+        run: |
+          test -f _site/index.html
+          test -f _site/ai/index.html
+          test -f _site/robots.txt
+          test -f _site/sitemap.xml
+          test ! -e _site/ai-platform
+          test ! -e _site/platform
+          test ! -e _site/supabase
+          test ! -e _site/scripts
+          test ! -e _site/social
+          test ! -e _site/AI_LAUNCH_RUNBOOK.md
+          test ! -e _site/AI_PRODUCT_RESEARCH.md
+          test ! -e _site/AI_PRIVACY_SAFEGUARDING.md
+
+  deploy:
+    name: Deploy reviewed public site
+    if: github.event_name != 'pull_request'
+    needs: quality
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+      - name: Stage allowlisted public files
+        run: python scripts/prepare_pages.py
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Upload site
+      - name: Upload public website only
         uses: actions/upload-pages-artifact@v4
         with:
-          path: "."
+          path: "_site"
+          include-hidden-files: true
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
