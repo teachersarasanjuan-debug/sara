@@ -200,6 +200,14 @@ def main() -> int:
                 fail(f"{rel}: JSON-LD block {block_number} is invalid JSON: {exc}.")
                 continue
             for node in walk_json(payload):
+                channels = node.get("availableChannel")
+                if isinstance(channels, list):
+                    serialized_channels = [
+                        json.dumps(channel, sort_keys=True, separators=(",", ":"))
+                        for channel in channels
+                    ]
+                    if len(serialized_channels) != len(set(serialized_channels)):
+                        fail(f"{rel}: availableChannel contains duplicate channel objects.")
                 if node.get("@type") == "ServiceChannel" and isinstance(node.get("providesService"), str):
                     fail(
                         f"{rel}: ServiceChannel.providesService must be a Service object/reference, "
